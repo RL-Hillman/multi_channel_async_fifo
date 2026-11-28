@@ -1,7 +1,22 @@
 #!/usr/bin/env bash
+
+# Compiles and runs all SystemVerilog testbenches using Verilator.
+#
+# Testbenches:
+#   1. Async FIFO - three clock configurations (CLOCK_MODE 0, 1, 2)
+#   2. Round-Robin Arbiter
+#   3. Multi-Channel Top - full system integration
+#
+# Requirements: Verilator with timing support and a C++ toolchain.
+#
+# Usage (from the repository root):
+#   bash scripts/run_all_tbs.sh
+#
+# Stops immediately if any compilation or simulation returns an error.
+
 set -euo pipefail
 
-# Run from the repository root.
+# Change to the repository root directory.
 cd "$(dirname "$0")/.."
 mkdir -p obj_dir/async_fifo_tb obj_dir/rr_arbiter_tb obj_dir/multi_channel_top_tb
 
