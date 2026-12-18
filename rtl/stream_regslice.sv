@@ -1,4 +1,3 @@
-
 module stream_regslice #(
     parameter int unsigned DATA_WIDTH = 32
 )(
@@ -15,22 +14,32 @@ module stream_regslice #(
 );
 
     logic [DATA_WIDTH-1:0] data_q;
-    logic                  valid_q;
+    logic                  full_q;
 
-    always_ff @(posedge clk or negedge rst_n) begin
-        if (!rst_n) begin
-            valid_q <= 1'b0;
-        end else if (in_ready_o) begin
-            valid_q <= in_valid_i;
+    logic                  write_en;
+    logic                  read_en;
 
-            if (in_valid_i)
-                data_q <= in_data_i;
-        end
-    end
-
-    assign in_ready_o  = rst_n && (!valid_q || out_ready_i);
-    assign out_valid_o = rst_n && valid_q;
+    // Interface signals
+    assign in_ready_o  = rst_n && (!full_q || out_ready_i);
+    assign out_valid_o = rst_n && full_q;
     assign out_data_o  = data_q;
 
+    // Handshake detection
+    assign write_en = in_valid_i && in_ready_o;
+    assign read_en  = out_valid_o && out_ready_i;
+
+    // Register update
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            full_q <= 1'b0;
+        end
+        else if (write_en) begin
+            data_q <= in_data_i;
+            full_q <= 1'b1;
+        end
+        else if (read_en) begin
+            full_q <= 1'b0;
+        end
+    end
 
 endmodule
